@@ -1,0 +1,18 @@
+# dev-conda-env build context exclusions. `.envspec/` and `entrypoint.sh` must
+# NOT be excluded: build.sh/setup.sh stage the environment spec into
+# `.envspec/` and the Dockerfile COPYs it (plus entrypoint.sh).
+.git
+**/__pycache__
+**/*.pyc
+**/*.ipynb
+**/.DS_Store
+.dockerignore
+.dockerignore.prod
+Dockerfile
+docker-compose.yml
+prod.Dockerfile
+prod-compose.yml
+build.sh
+setup.sh
+prod.sh
+.env

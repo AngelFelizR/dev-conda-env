@@ -1,0 +1,33 @@
+# Example environment: Python + R + Quarto. Copy/rename to envs/<something>.yml
+# and add your packages. `name:` is required (the image derives its `current`
+# symlink from it) and should match the filename (example.yml -> example).
+#
+# - Python packages come from conda-forge; pure-python ones go under `pip:`.
+# - R packages come from conda-forge as `r-*` (r-dplyr, r-ggplot2, ...). For a
+#   package that is not on conda-forge, install from CRAN/GitHub inside the
+#   container with pak::pak("user/repo") (r-pak is included).
+# - `quarto` + `jupyter` let the container render .qmd documents (R and Python
+#   chunks); the image wires the QUARTO_* env vars for you.
+name: example
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13
+  - pip
+  - quarto
+  - jupyter
+  - r-base
+  # Python
+  - numpy
+  - pandas
+  - plotnine
+  # R — add the r-* packages your project needs
+  - r-dplyr
+  - r-ggplot2
+  - r-knitr
+  - r-rmarkdown
+  - r-yaml
+  # Install R packages from CRAN/GitHub when not on conda-forge
+  - r-pak
+  - pip:
+      - requests

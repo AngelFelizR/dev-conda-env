@@ -1,0 +1,21 @@
+# Production build context: the repo SOURCE (unlike the dev build, whose
+# context is only .envspec/ + entrypoint.sh via .dockerignore). prod.sh swaps
+# this in for the duration of `docker build -f prod.Dockerfile`.
+.git
+.env
+.envspec
+.quarto
+_freeze
+_site
+.Rproj.user
+.DS_Store
+node_modules
+__pycache__
+*.pyc
+Dockerfile
+docker-compose.yml
+prod.Dockerfile
+prod-compose.yml
+build.sh
+setup.sh
+entrypoint.sh

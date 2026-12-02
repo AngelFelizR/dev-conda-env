@@ -1,0 +1,7 @@
+# Template's own gitignore: keep the template source, ignore the private
+# state generated when a project instantiates it.
+.env
+.envspec/
+
+# macOS
+*.DS_Store
