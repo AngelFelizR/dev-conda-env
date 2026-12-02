@@ -44,6 +44,7 @@ generic.
 | `ToEdit_docker-compose.yml` | Compose (service + volumes) | rename only |
 | `ToEdit_build.sh` | Builds the image | `PROJECT_NAME` default |
 | `ToEdit_setup.sh` | Starts + installs SSH key | `PROJECT_NAME` default |
+| `ToEdit_lock.sh` | Regenerates the conda lockfiles | nothing normally |
 | `ToEdit_prod.Dockerfile` | Production image (render + nginx) | `DEV_IMAGE` tag |
 | `ToEdit_prod.sh` | Builds the production image | nothing normally |
 | `ToEdit_prod-compose.yml` | Production compose | image/ports |
@@ -62,6 +63,7 @@ ToEdit_Dockerfile         -> Dockerfile
 ToEdit_docker-compose.yml -> docker-compose.yml
 ToEdit_build.sh           -> build.sh
 ToEdit_setup.sh           -> setup.sh
+ToEdit_lock.sh            -> lock.sh
 ToEdit_prod.Dockerfile    -> prod.Dockerfile
 ToEdit_prod.sh            -> prod.sh
 ToEdit_prod-compose.yml   -> prod-compose.yml
@@ -129,6 +131,27 @@ symlink); keep it matching the filename for clarity.
   `Rscript -e 'pak::pak("user/repo")'`. This is *not* captured in the yml (same
   as a manual `pip install`) — for reproducibility prefer conda-forge and note
   any `pak` installs.
+
+## Reproducibility (conda-lock)
+
+Pinning top-level versions in `environment.yml` is not enough for bit-exact
+builds: conda re-solves *transitive* dependencies each run. `conda-lock`
+freezes the whole resolved graph (versions + hashes) into a lockfile, and
+installing from it skips the solver.
+
+```sh
+./lock.sh                                  # regenerate envs/*.conda-lock.yml
+git commit envs/example.yml envs/example.conda-lock.yml
+./build.sh envs/example.yml                # installs frozen from the lock
+```
+
+- `./lock.sh` runs `conda-lock` in a throwaway miniforge container (nothing is
+  installed on the host) and writes `envs/<name>.conda-lock.yml` next to each
+  spec, pinned to `linux-64` and `linux-aarch64`.
+- If a lockfile is present, `build.sh` stages it and the Dockerfile installs
+  from it with `conda-lock install` (no solver). Otherwise it falls back to
+  solving the yml directly ("free" mode) — handy while iterating.
+- The lockfile is tracked; `.envspec/` (the staging copy) stays gitignored.
 
 ## Quarto
 
@@ -199,7 +222,7 @@ in `.dockerignore.prod` (the prod build context is the repo source, not just
 ## When copying into a project
 
 These files are private: add the same entries to the project's `.gitignore`
-(e.g. `/Dockerfile`, `/docker-compose.yml`, `/build.sh`, `/setup.sh`,
+(e.g. `/Dockerfile`, `/docker-compose.yml`, `/build.sh`, `/setup.sh`, `/lock.sh`,
 `/prod.Dockerfile`, `/prod.sh`, `/prod-compose.yml`, `/entrypoint.sh`, `/.env`,
 `/.dockerignore`, `/.dockerignore.prod`, `/.envspec/`). Keep your `envs/`
-tracked.
+tracked (both the yml specs and their `.conda-lock.yml` files).

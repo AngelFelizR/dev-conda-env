@@ -37,12 +37,23 @@ RUN apt-get update && \
         tar \
     && rm -rf /var/lib/apt/lists/*
 
-# The environment spec staged by build.sh/setup.sh (conda yml). A stable
+# conda-lock, for installing frozen environments from a committed lockfile.
+# Pinned to match lock.sh (they must agree on the lock format).
+ARG CONDA_LOCK_VERSION=4.1.0
+RUN pip install --no-cache-dir "conda-lock==${CONDA_LOCK_VERSION}"
+
+# The environment spec staged by build.sh/setup.sh (conda yml + optional lock).
+# If env.lock.yml is present, install frozen from it (solveless); otherwise
+# create from the yml directly ("free" mode). A stable
 # `/opt/conda/envs/current` symlink makes the rest of the image (PATH, the ssh
 # environment, etc.) independent of the environment's name.
 COPY .envspec/ /tmp/envspec/
 RUN name="$(grep -E '^name:' /tmp/envspec/env.yml | awk '{print $2}')" && \
-    conda env create -f /tmp/envspec/env.yml && \
+    if [ -f /tmp/envspec/env.lock.yml ]; then \
+        conda-lock install --copy --prefix "/opt/conda/envs/${name}" /tmp/envspec/env.lock.yml; \
+    else \
+        conda env create -f /tmp/envspec/env.yml; \
+    fi && \
     ln -sfn "/opt/conda/envs/${name}" /opt/conda/envs/current && \
     rm -rf /tmp/envspec && \
     conda clean -afy

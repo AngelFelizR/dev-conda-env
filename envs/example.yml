@@ -8,6 +8,8 @@
 #   container with pak::pak("user/repo") (r-pak is included).
 # - `quarto` + `jupyter` let the container render .qmd documents (R and Python
 #   chunks); the image wires the QUARTO_* env vars for you.
+# - For reproducible builds, run ./lock.sh after editing this file; it writes
+#   example.conda-lock.yml, which build.sh installs frozen.
 name: example
 channels:
   - conda-forge

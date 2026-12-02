@@ -36,6 +36,12 @@ cp "$ENV_SPEC" .envspec/env.yml
 base="$(basename "$ENV_SPEC" .yml)"
 base="${base%.yaml}"
 
+# Stage the lockfile if one is committed next to the spec; the Dockerfile then
+# installs frozen from it instead of solving the yml.
+spec_dir="$(dirname "$ENV_SPEC")"
+[ -f "${spec_dir}/${base}.conda-lock.yml" ] && \
+    cp "${spec_dir}/${base}.conda-lock.yml" .envspec/env.lock.yml
+
 NAME="${PROJECT_NAME}-${base}"
 IMAGE="${NAME}:latest"
 CONTAINER="${NAME}"
