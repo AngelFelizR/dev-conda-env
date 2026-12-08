@@ -1,7 +1,5 @@
 # =============================================================================
-#  TO EDIT — rename to docker-compose.yml after personalizing. There is
-#  nothing project-specific here (the variables come from .env / the scripts),
-#  so normally you only rename it.
+#  Nothing project-specific here — the variables come from .env / the scripts.
 # =============================================================================
 # Private dev compose (dev container + the repo mounted). Gitignored: this is
 # the developer's local environment, not part of the project repository.

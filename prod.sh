@@ -1,8 +1,5 @@
 #!/bin/bash
 # =============================================================================
-#  TO EDIT — customize for each project. When done, rename:
-#           ToEdit_prod.sh -> prod.sh
-#  ---------------------------------------------------------------------------
 #  WHAT TO CHANGE: nothing normally. The dev image tag is read from .env
 #  (written by ./build.sh / ./setup.sh); the prod image tag defaults to
 #  <PROJECT_NAME>:prod. Override either at call time: DEV_IMAGE=... ./prod.sh

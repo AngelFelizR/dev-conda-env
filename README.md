@@ -11,7 +11,7 @@ touching your machine.
 
 ## The mental model
 
-- One **Dockerfile** (`ToEdit_Dockerfile`) is generic: it creates a conda
+- One **Dockerfile** (`Dockerfile`) is generic: it creates a conda
   environment from the spec you pass (`envs/*.yml`), adds `sshd` + a `dev`
   user, and starts the SSH daemon.
 - `./build.sh <spec>` builds an image; `./setup.sh <spec>` starts the container
@@ -40,13 +40,13 @@ generic.
 
 | File | What it is | Edit |
 |---|---|---|
-| `ToEdit_Dockerfile` | Runtime image (conda env + sshd + dev) | rename only |
-| `ToEdit_docker-compose.yml` | Compose (service + volumes) | rename only |
+| `Dockerfile` | Runtime image (conda env + sshd + dev) | no |
+| `docker-compose.yml` | Compose (service + volumes) | no |
 | `ToEdit_build.sh` | Builds the image | `PROJECT_NAME` default |
 | `ToEdit_setup.sh` | Starts + installs SSH key | `PROJECT_NAME` default |
-| `ToEdit_lock.sh` | Regenerates the conda lockfiles | nothing normally |
-| `ToEdit_prod.Dockerfile` | Production image (render + nginx) | `DEV_IMAGE` tag |
-| `ToEdit_prod.sh` | Builds the production image | nothing normally |
+| `lock.sh` | Regenerates the conda lockfiles | nothing normally |
+| `prod.Dockerfile` | Production image (render + nginx) | `DEV_IMAGE` tag |
+| `prod.sh` | Builds the production image | nothing normally |
 | `ToEdit_prod-compose.yml` | Production compose | image/ports |
 | `entrypoint.sh` | sshd bootstrap | no |
 | `.env.example` | Defaults (`PROJECT_NAME`, `PORT`) | copy to `.env` |
@@ -56,17 +56,12 @@ generic.
 
 ### Step 0 — rename + personalize
 
-After personalizing, drop the `ToEdit_` prefix:
+After personalizing, drop the `ToEdit_` prefix from the three remaining files:
 
 ```
-ToEdit_Dockerfile         -> Dockerfile
-ToEdit_docker-compose.yml -> docker-compose.yml
-ToEdit_build.sh           -> build.sh
-ToEdit_setup.sh           -> setup.sh
-ToEdit_lock.sh            -> lock.sh
-ToEdit_prod.Dockerfile    -> prod.Dockerfile
-ToEdit_prod.sh            -> prod.sh
-ToEdit_prod-compose.yml   -> prod-compose.yml
+ToEdit_build.sh         -> build.sh
+ToEdit_setup.sh         -> setup.sh
+ToEdit_prod-compose.yml -> prod-compose.yml
 ```
 
 Set your project name (used for image/container names) in
@@ -218,6 +213,11 @@ in `.dockerignore.prod` (the prod build context is the repo source, not just
 - **R packages from GitHub.** `pak::pak("user/repo")` works inside the
   container, but is not declared anywhere — document it or move it to
   conda-forge as soon as you can.
+- **Windows.** Run the scripts from **Git Bash** (ships with Git for Windows) or
+  **WSL** — cmd/PowerShell do not run bash. `.gitattributes` forces LF so Git
+  for Windows does not break the shebangs. `setup.sh` copies the SSH key from
+  `$HOME/.ssh/id_ed25519.pub`; override with `SSH_PUBKEY=... ./setup.sh <spec>`
+  if your key lives elsewhere.
 
 ## When copying into a project
 

@@ -32,6 +32,7 @@ esac
 
 PROJECT_NAME="${PROJECT_NAME:-myproject}"
 PORT="${PORT:-2222}"
+SSH_PUBKEY="${SSH_PUBKEY:-$HOME/.ssh/id_ed25519.pub}"
 
 rm -rf .envspec && mkdir -p .envspec
 cp "$ENV_SPEC" .envspec/env.yml
@@ -68,7 +69,7 @@ echo "Waiting for SSH service to be ready..."
 sleep 3
 
 if [ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)" = "true" ]; then
-    docker cp ~/.ssh/id_ed25519.pub "$CONTAINER:/home/dev/.ssh/authorized_keys"
+    docker cp "$SSH_PUBKEY" "$CONTAINER:/home/dev/.ssh/authorized_keys"
     docker exec -u 0 "$CONTAINER" chown 1000:1000 /home/dev/.ssh/authorized_keys
     docker exec -u 0 "$CONTAINER" chmod 600 /home/dev/.ssh/authorized_keys
     echo "Ready! Connect with: ssh myproject"

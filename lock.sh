@@ -1,7 +1,5 @@
 #!/bin/bash
 # =============================================================================
-#  TO EDIT — rename to lock.sh after personalizing.
-#  ---------------------------------------------------------------------------
 #  WHAT TO CHANGE: nothing normally. The CONDA_LOCK_VERSION below must match
 #  the one pinned in the Dockerfile (they have to agree on the lock format).
 # =============================================================================
@@ -17,11 +15,21 @@
 # =============================================================================
 set -euo pipefail
 
+case "$(uname -s 2>/dev/null)" in
+    MINGW*|MSYS*|CYGWIN*) OS=windows ;;
+    *)                    OS=unix ;;
+esac
+
 CONDA_LOCK_VERSION="4.1.0"
 IMAGE="condaforge/miniforge3:24.11.3-0"
 
 for spec in envs/*.yml envs/*.yaml; do
     [ -f "$spec" ] || continue
+    # Skip previously generated lockfiles: `envs/*.yml` also matches
+    # `envs/<name>.conda-lock.yml`, which is not an environment spec.
+    case "$spec" in
+        *.conda-lock.yml) continue ;;
+    esac
     base="$(basename "$spec" .yml)"
     base="${base%.yaml}"
     lock="envs/${base}.conda-lock.yml"
@@ -32,6 +40,10 @@ for spec in envs/*.yml envs/*.yaml; do
 done
 
 # The container writes the locks as root; hand them back to the invoking user.
-docker run --rm -v "$PWD/envs:/e" "$IMAGE" chown -R "$(id -u):$(id -g)" /e
+# (Only meaningful on Linux/macOS hosts; on Windows Docker Desktop manages the
+# ownership, and `id -u`/`id -g` are not available there.)
+if [ "$OS" != windows ]; then
+    docker run --rm -v "$PWD/envs:/e" "$IMAGE" chown -R "$(id -u):$(id -g)" /e
+fi
 
 echo "done. Commit envs/*.conda-lock.yml and rebuild with ./build.sh <spec>."

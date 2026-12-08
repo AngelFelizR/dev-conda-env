@@ -1,6 +1,5 @@
 # =============================================================================
-#  TO EDIT — rename to Dockerfile after personalizing (there is nothing
-#  project-specific in this file, so normally you only rename it).
+#  Nothing project-specific here — the environment comes from envs/*.yml.
 # =============================================================================
 # dev-conda-env — private dev container (SSH + one conda environment).
 # Runtime image: miniforge3 base + a single environment created from a conda

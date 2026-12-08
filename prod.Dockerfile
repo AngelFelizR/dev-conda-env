@@ -1,7 +1,4 @@
 # =============================================================================
-#  TO EDIT — customize for each project. When done, rename:
-#           ToEdit_prod.Dockerfile -> prod.Dockerfile
-#  ---------------------------------------------------------------------------
 #  WHAT TO CHANGE: nothing normally. The dev image tag is passed by prod.sh
 #  (from .env's IMAGE) via --build-arg DEV_IMAGE; the ARG below is only a
 #  fallback for a bare `docker build`. The final image is a static nginx server.
